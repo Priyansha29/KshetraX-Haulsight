@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from ast import literal_eval
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -152,7 +153,7 @@ async def get_alert_history(limit: int = 50) -> list[dict]:
     return [
         {
             "alert_id": r[0],
-            "vehicle_ids": eval(r[1]) if r[1] else [],
+            "vehicle_ids": literal_eval(r[1]) if r[1] else [],
             "severity": r[2],
             "reason": r[3],
             "segment_id": r[4],

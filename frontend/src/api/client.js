@@ -1,76 +1,27 @@
-//We hope Priyansha will Deploy one day
-const API_BASE = 'https://kshetrax.onrender.com'; //Priyansha paste the render backend deployed link in the inverted commas;
+const defaultBase = import.meta.env.DEV ? '' : 'https://kshetrax.onrender.com';
+const base = (import.meta.env.VITE_API_BASE_URL ?? defaultBase).replace(/\/$/, '');
+export const socketUrl = new URL(`${base}/ws`, window.location.origin);
+socketUrl.protocol = socketUrl.protocol === 'https:' ? 'wss:' : 'ws:';
 
-export async function fetchVehicles() {
-  const res = await fetch(`${API_BASE}/api/v1/vehicles`);
-  return res.json();
+async function request(path, method = 'GET') {
+  const response = await fetch(`${base}/api/v1/${path}`, { method, signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error(`Request failed (${response.status})`);
+  const data = await response.json();
+  if (data?.error) throw new Error(data.error);
+  return data;
 }
 
-export async function fetchRoadGraph() {
-  const res = await fetch(`${API_BASE}/api/v1/roads`);
-  return res.json();
-}
-
-export async function fetchActiveAlerts() {
-  const res = await fetch(`${API_BASE}/api/v1/alerts`);
-  return res.json();
-}
-
-export async function fetchAlertHistory(limit = 50) {
-  const res = await fetch(`${API_BASE}/api/v1/alerts/history?limit=${limit}`);
-  return res.json();
-}
-
-export async function fetchBeacons() {
-  const res = await fetch(`${API_BASE}/api/v1/radar/beacons`);
-  return res.json();
-}
-
-export async function fetchHealth() {
-  const res = await fetch(`${API_BASE}/api/v1/health`);
-  return res.json();
-}
-
-export async function acknowledgeAlert(alertId) {
-  const res = await fetch(`${API_BASE}/api/v1/alerts/${alertId}/acknowledge`, {
-    method: 'PUT',
-  });
-  return res.json();
-}
-
-export async function runScenario(name) {
-  const res = await fetch(`${API_BASE}/api/v1/scenario/${name}`, {
-    method: 'POST',
-  });
-  return res.json();
-}
-
-export async function fetchScenarioStatus() {
-  const res = await fetch(`${API_BASE}/api/v1/scenario/status`);
-  return res.json();
-}
-
-export async function fetchVisibility() {
-  const res = await fetch(`${API_BASE}/api/v1/ai/visibility`);
-  return res.json();
-}
-
-export async function fetchAIHotspots() {
-  const res = await fetch(`${API_BASE}/api/v1/ai/hotspots`);
-  return res.json();
-}
-
-export async function fetchProduction() {
-  const res = await fetch(`${API_BASE}/api/v1/ai/production`);
-  return res.json();
-}
-
-export async function fetchRadarAI() {
-  const res = await fetch(`${API_BASE}/api/v1/ai/radar`);
-  return res.json();
-}
-
-export async function fetchNodeHealth() {
-  const res = await fetch(`${API_BASE}/api/v1/nodes/health`);
-  return res.json();
-}
+export const fetchVehicles = () => request('vehicles');
+export const fetchRoadGraph = () => request('roads');
+export const fetchActiveAlerts = () => request('alerts');
+export const fetchAlertHistory = (limit = 50) => request(`alerts/history?limit=${limit}`);
+export const fetchBeacons = () => request('radar/beacons');
+export const fetchHealth = () => request('health');
+export const acknowledgeAlert = (id) => request(`alerts/${encodeURIComponent(id)}/acknowledge`, 'PUT');
+export const runScenario = (name) => request(`scenario/${encodeURIComponent(name)}`, 'POST');
+export const fetchScenarioStatus = () => request('scenario/status');
+export const fetchVisibility = () => request('ai/visibility');
+export const fetchAIHotspots = () => request('ai/hotspots');
+export const fetchProduction = () => request('ai/production');
+export const fetchRadarAI = () => request('ai/radar');
+export const fetchNodeHealth = () => request('nodes/health');

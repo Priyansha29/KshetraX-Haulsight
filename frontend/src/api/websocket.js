@@ -1,13 +1,12 @@
+import { socketUrl } from './client';
 let ws = null;
 let reconnectTimer = null;
 let listeners = [];
-// When will you do this :( :(
-const WS_URL = 'wss://kshetrax.onrender.com/ws'; //Priyansha remove the current content inside the inverted commas, and paste the render backend deployed link in the inverted commas;
 
 export function connectWebSocket() {
-  if (ws && ws.readyState === WebSocket.OPEN) return;
+  if (ws && ws.readyState <= WebSocket.OPEN) return;
 
-  ws = new WebSocket(WS_URL);
+  ws = new WebSocket(socketUrl);
 
   ws.onopen = () => {
     console.log('[WS] Connected');
@@ -40,7 +39,11 @@ export function connectWebSocket() {
 
 export function disconnectWebSocket() {
   if (reconnectTimer) clearTimeout(reconnectTimer);
-  if (ws) ws.close();
+  if (ws) {
+    ws.onclose = ws.onopen = ws.onmessage = ws.onerror = null;
+    ws.close();
+    ws = null;
+  }
 }
 
 export function onMessage(callback) {

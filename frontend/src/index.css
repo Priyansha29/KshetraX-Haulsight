@@ -1,153 +1,248 @@
 @import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
 
 @theme {
-  --color-primary: #2FA4D7;
-  --color-primary-dark: #1e7fa8;
-  --color-cream: #F5E9D8;
-  --color-cream-dark: #E8D9C5;
-  --color-brown: #3E2C23;
-  --color-brown-light: #5C4033;
-  --color-orange: #E76F2E;
-  --color-orange-dark: #C85A1F;
-  --color-safe: #2FA4D7;
-  --color-caution: #F59E0B;
-  --color-warning: #E76F2E;
-  --color-critical: #DC2626;
-  --color-healthy: #2F9E63;
+  --color-safe: #5bddae;
+  --color-healthy: #5bddae;
+  --color-critical: #ff7979;
+  --color-warning: #ffb74c;
+  --color-orange: #ff9050;
 }
-
-body {
-  margin: 0;
-  padding: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+:root {
+  color-scheme: dark;
+  --bg: #101113;
+  --panel: #191b1e;
+  --line: #2c2f34;
+  --muted: #a3a8b1;
+  --gold: #ffc440;
+  --mono: 'IBM Plex Mono', monospace;
+  --gap: 18px;
+  font-family: 'Manrope Variable', sans-serif;
   font-size: 14px;
-  background-color: var(--color-cream);
-  color: var(--color-brown);
+  font-weight: 550;
+  color: #f5f6f8;
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
+button, select { cursor: pointer; transition: background .18s, color .18s, border-color .18s }
+button:disabled { cursor: default; opacity: .55 }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
+svg { flex: none }
+h1, h2, .brand { font-weight: 760; letter-spacing: -.035em; line-height: 1.25 }
+h1 { font-size: clamp(24px, 2.1vw, 34px) }
+h2 { display: flex; align-items: center; gap: 10px; font-size: 17px; letter-spacing: -.02em }
+h2 > svg { width: 19px; color: #c1c6cd; stroke-width: 1.75 }
+small { display: block; font-size: 12px; color: var(--muted); font-weight: 520; margin-top: 3px }
+.muted { color: var(--muted) }
+.green { color: var(--color-safe) }
+.amber { color: var(--gold) }
+.red { color: var(--color-critical) }
+.shell { width: min(94%, 1630px); margin-inline: auto }
+main.shell { padding: 28px 0 40px }
+.mast { background: #151619; border-bottom: 1px solid var(--line) }
+.mast-inner, .brand, nav, nav button, .connection, .connection span, time, .page-head, .title, .actions,
+.btn, .icon-btn, .text-btn, .panel-head, .state, .notice, dd, .driver-status {
+  display: flex; align-items: center; gap: 9px;
+}
+.mast-inner { height: 72px; gap: clamp(24px, 4.3vw, 78px) }
+.brand { font-size: 23px; font-weight: 820; letter-spacing: -.055em }
+nav { height: 100%; gap: clamp(16px, 2.3vw, 42px) }
+nav button { position: relative; height: 100%; color: var(--muted); font-size: 13px; font-weight: 680 }
+nav button::after { content:''; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--gold); transform: scaleX(0); transition: transform .22s }
+nav button:hover, nav button[aria-pressed=true] { color: white }
+nav button[aria-pressed=true] svg { color: var(--gold) }
+nav button[aria-pressed=true]::after { transform: scaleX(1) }
+.connection { margin-left: auto; font-size: 12px; font-weight: 660; gap: 22px }
+time { font: 500 13px var(--mono); color: #d6d9df; gap: 7px }
+time span, time svg { color: var(--muted) }
+.connection time { border-left: 1px solid #36393e; padding-left: 22px }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+.connection .dot { width: 7px; height: 7px; box-shadow: 0 0 0 4px #ffffff09 }
+.connection .green .dot { box-shadow: 0 0 0 4px #46dca014 }
+.disconnect, .notice { font-size: 13px; background: #30291b; color: #ffd675; padding: 10px 18px; text-align: center }
+.notice { border-radius: 8px; margin-bottom: var(--gap); flex-wrap: wrap; text-align: left }
+.notice.red { color: var(--color-critical); background: #371e22 }
+.notice button { margin-left: auto }
+.page-head { justify-content: space-between; margin-bottom: 23px }
+.title { gap: 15px }
+.mode { background: #25272a; border: 1px solid #36383c; padding: 4px 8px; border-radius: 5px; font: 500 10px var(--mono); text-transform: uppercase; letter-spacing: .09em; color: #c0c4cb }
+.btn, .icon-btn { background: var(--panel); border: 1px solid #36393e; height: 39px; padding: 0 15px; justify-content: center; font-weight: 720; border-radius: 8px; font-size: 13px }
+.btn:hover:enabled, .icon-btn:hover:enabled, .scenario:hover:enabled, .vehicle button:hover, .layer-menu button:hover { background: #272a2e; border-color: #484b51 }
+.icon-btn { width: 35px; height: 35px; padding: 0 }
+.icon-btn svg, .scenario svg { width: 17px }
+.primary { color: #1b170e; background: var(--gold); border-color: var(--gold) }
+.primary:hover:enabled { background: #ffd36b; border-color: #ffd36b }
+.primary svg:last-child { margin-left: 6px }
+.text-btn { font-size: 12px; color: var(--gold); font-weight: 660; gap: 4px }
+.text-btn:hover { text-decoration: underline; text-underline-offset: 3px }
+dialog { margin: auto; width: min(450px, 92vw); max-height: 80dvh; border-radius: 14px; background: var(--panel); color: inherit; border: 1px solid #414448 }
+dialog::backdrop { background: #07080bbd; backdrop-filter: blur(4px) }
+dialog .panel-head { position: sticky; top: 0; background: var(--panel); z-index: 1 }
+.scenario { padding: 13px 20px; text-align: left; display: flex; align-items: center; justify-content: space-between; width: 100%; border-bottom: 1px solid var(--line); font-weight: 720 }
+.scenario svg { color: var(--gold) }
 
-/* ---- Reusable panel primitives (industrial control-room style) ---- */
-.panel {
-  background: #ffffff;
-  border: 1px solid var(--color-cream-dark);
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgba(62, 44, 35, 0.06);
-}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 13px; min-width: 0; overflow: hidden }
+.panel-head { height: 60px; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 0 21px; font-size: 12px; flex: none }
+.panel-scrollable-body { padding: 20px; flex: 1; font-size: 14px }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin-bottom: var(--gap); padding: 19px 0 }
+.metric { display: flex; align-items: center; gap: clamp(12px,1.3vw,23px); padding: 0 clamp(16px,2vw,34px); font-size: 13px; font-weight: 610; color: var(--muted) }
+.metric + .metric { border-left: 1px solid #33353a }
+.metric svg { width: 44px; height: 44px; padding: 11px; border-radius: 11px; color: #dedfe4; background: #27292e }
+.reading { display: flex; gap: 11px; align-items: baseline; margin-top: 3px; font-size: 12px; line-height: 1.2 }
+.reading strong { font-size: 27px; line-height: 1.2; font-weight: 720; letter-spacing: -.045em; color: #f8f9fa }
+.reading span:first-letter { text-transform: uppercase }
+.overview, .diagnostics { display: grid; grid-template-columns: minmax(0,2.05fr) minmax(375px,1fr); gap: var(--gap) }
+.overview { grid-template-rows: clamp(456px, 53vh, 660px) auto }
+.diagnostics { grid-template-columns: 1fr 1fr }
+.diagnostics .panel, .fleet, .map-wrapper { display: flex; flex-direction: column }
+.diagnostics .panel { padding-bottom: 8px }
+.count { font: 500 12px var(--mono); background: #2b2d31; color: #d7dbe0; padding: 3px 7px; border-radius: 5px }
+.fleet .panel-head { border-bottom: 0 }
+.search { margin: 0 20px 8px; display: flex; align-items: center; gap: 9px; border: 1px solid #33363a; padding: 0 12px; border-radius: 7px; color: var(--muted); background: #131517 }
+.search:focus-within { border-color: var(--gold) }
+.search input { color: white; width: 100%; height: 37px; outline: none; font-size: 13px }
+.search input::placeholder { color: #91969e }
+.fleet-body { position: relative; overflow-y: auto; flex: 1; display: flex; flex-direction: column; padding: 0 19px 5px; scrollbar-width: thin; scrollbar-color: #46494d transparent }
+.vehicle { flex: 1 0 auto; display: flex; flex-direction: column }
+.vehicle + .vehicle { border-top: 1px solid var(--line) }
+.vehicle > button { flex: 1; display: grid; align-items: center; grid-template-columns: 16% minmax(0,1fr) 46px 24% 15px; gap: 8px; text-align: left; min-height: 79px; padding: 10px 0; width: 100%; font-weight: 720 }
+.vehicle > button > svg:last-child { color: #868c95; transition: transform .2s }
+.vehicle button[aria-expanded=true] > svg:last-child { transform: rotate(90deg); color: var(--gold) }
+.vehicle-name, .speed { font-size: 14px; overflow-wrap: anywhere; line-height: 1.4 }
+.machine { width: 92%; max-width: 66px }
+.speed { text-align: right; font-family: var(--mono); font-weight: 500 }
+.vehicle-name small { text-transform: capitalize }
+.speed small { font-family: 'Manrope Variable', sans-serif }
+.state { border-radius: 20px; justify-self: end; padding: 4px 9px; gap: 6px; font-size: 11px; font-weight: 710; background: color-mix(in srgb,currentColor 10%,transparent); text-transform: capitalize }
+.vehicle-info { padding: 0 0 15px; font-size: 12px; line-height: 1.9; color: var(--muted); overflow-wrap: anywhere }
+.vehicle-info b { color: #e2e5e9 }
+.details { padding: 10px 21px 14px }
+.details div { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; font-size: 13px }
+.details dt { color: var(--muted) }
+dd { font-weight: 650 }
+dd:has(.dot) { text-transform: capitalize }
+.alerts .notice { margin: 12px 18px; flex-wrap: nowrap }
+.alert-row { border-bottom: 1px solid var(--line); padding: 18px 21px; font-size: 13px }
+.alert-row > div { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.alert-row time { font-size: 11px; color: var(--muted) }
+.alert-row .btn, .alert-row span { margin-left: auto; font-size: 12px; height: 30px; text-transform: capitalize }
+.alert-row p { margin-top: 8px; color: #c6c9ce; overflow-wrap: anywhere }
+.empty { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; padding: 42px 12px; color: var(--muted); font-size: 13px }
+.driver-map { height: max(460px, calc(100dvh - 275px)) }
+.driver-status { margin-bottom: var(--gap); padding: 16px 20px; flex-wrap: wrap; background: color-mix(in srgb, currentColor 9%, var(--bg)) }
+.driver-status b { margin-right: 8px }
 
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--color-cream-dark);
-  background: #faf6ef;
-}
+.map-wrapper { height: 100%; background: #16181a }
+.map-wrapper .leaflet-container { flex: 1; min-height: 0; font-family: 'Manrope Variable', sans-serif; background-color: #222; isolation: isolate }
+.terrain { background-image: linear-gradient(#0c121722,#0c121726),url('/terrain.webp'); background-size: cover; background-position: center }
+.map-tools { position: absolute; inset: 0; z-index: 800; pointer-events: none }
+.map-tools > * { position: absolute; pointer-events: auto }
+.map-tools .btn, .map-tools .icon-btn, .layer-menu { background: #131518ed; border-color: #474a4d; box-shadow: 0 2px 8px #0002; color: white }
+.layers { top: 16px; left: 16px }
+.layers .btn { height: 35px; padding: 0 12px }
+.layer-menu { border: 1px solid #474a4d; margin-top: 5px; overflow: hidden; border-radius: 7px }
+.layer-menu button { display: block; width: 100%; padding: 9px 12px; text-align: left }
+.layer-menu [aria-pressed=true] { color: var(--gold) }
+.expand { right: 16px; top: 16px }
+.map-zoom { bottom: 16px; right: 16px }
+.map-zoom button:first-child { margin-bottom: 9px }
+.map-zoom button:nth-child(2) { border-radius: 8px 8px 0 0; border-bottom: none }
+.map-zoom button:last-child { border-radius: 0 0 8px 8px }
+.map-caption { left: 12px; bottom: 10px; font: 500 10px var(--mono); color: #d1d3d7; background: #181b1ebd; padding: 4px 6px; border-radius: 4px }
+.map-caption a { color: white }
+.legend { min-height: 46px; display: flex; align-items: center; gap: 22px; padding: 8px 20px; font-size: 12px; color: #c5c9ce; border-top: 1px solid var(--line); flex-wrap: wrap }
+.legend span { display: flex; align-items: center; gap: 8px }
+.legend button { margin-left: auto; overflow-wrap: anywhere }
+.route, .blind { width: 22px; border-bottom: 3px solid #ffcc57 }
+.blind { border-bottom: 3px dashed #ff8840 }
+.beacon { width: 9px; height: 9px; border-radius: 50%; background: #60cdfa; box-shadow: 0 0 0 4px #60cdfa33; margin: 0 4px }
+.vehicle-pin, .vehicle-pin span { border-radius: 50% }
+.vehicle-pin span { display: grid; place-items: center; width: 100%; height: 100%; border: 2px solid #18191b; box-shadow: 0 1px 7px #000a, 0 0 0 4px #ffcb442b }
+.vehicle-pin.focused { outline: 2px solid white; outline-offset: 3px }
+.leaflet-container .leaflet-tooltip { background: #101215f5; color: white; border-radius: 5px; border: 1px solid #ffffff42; font: 500 11px var(--mono); padding: 3px 7px; box-shadow: 0 2px 6px #0003 }
+.leaflet-container .leaflet-tooltip::before { display: none }
+.leaflet-container .leaflet-tooltip.site-name { background: transparent; text-shadow: 0 1px 3px #000,0 0 6px #000,0 0 10px #000; color: #fff; border: none; box-shadow: none; font: 750 11px 'Manrope Variable', sans-serif; letter-spacing: .06em; text-transform: uppercase }
+.leaflet-container .leaflet-popup-content-wrapper, .leaflet-container .leaflet-popup-tip { background: #1d2024; color: white }
+.leaflet-container .leaflet-popup-content { margin: 15px 24px 15px 16px; font-size: 13px }
+.leaflet-container .leaflet-popup-content p { margin: 6px 0 0; color: #c5c9ce }
 
-.panel-title {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-brown);
+@media (max-width: 1100px) {
+  .connection time { display: none }
+  .metric { gap: 10px; padding: 0 14px }
+  .metric svg { width: 36px; height: 36px; padding: 8px }
+  .reading strong { font-size: 23px }
+  .reading { gap: 7px }
+  .vehicle > button { gap: 6px }
 }
-
-.panel-body {
-  padding: 12px 14px;
+@media (max-width: 930px) {
+  .overview { grid-template-columns: 1fr 1fr; grid-template-rows: auto }
+  .map-panel { grid-column: 1/-1; height: clamp(420px,55vh,590px) }
+  .fleet { grid-row: span 2; max-height: 650px }
+  .metric svg { display: none }
+  .panel-head { padding-inline: 15px }
+  .diagnostics { grid-template-columns: 1fr }
+  .brand { font-size: 20px }
+  nav button { font-size: 12px; gap: 5px }
+  .mast-inner { gap: 18px }
 }
-
-/* Panel variant with fixed header + independently scrollable body */
-.panel-col {
-  display: flex;
-  flex-direction: column;
+@media (max-width: 760px) {
+  :root { --gap: 14px }
+  .shell { width: calc(100% - 32px) }
+  main.shell { padding-top: 21px }
+  .mast-inner { height: auto; flex-wrap: wrap; gap: 0; padding-top: 14px }
+  .connection { font-size: 11px }
+  .brand img { width: 32px }
+  nav { order: 3; height: 49px; width: 100%; justify-content: space-between; gap: 5px; margin-top: 5px }
+  nav button { font-size: clamp(11px, 3vw, 13px) }
+  nav button svg { width: 15px }
+  .title { gap: 10px }
+  .page-head { flex-wrap: wrap; gap: 16px; margin-bottom: 16px }
+  .mode { font-size: 9px; padding-inline: 6px }
+  .actions { justify-content: space-between; flex: 1 0 280px }
+  .actions .primary { flex: 1 }
+  .metrics { grid-template-columns: 1fr 1fr; padding: 0 }
+  .metric { margin: 12px 0; font-size: 12px }
+  .metric:nth-child(odd) { border: 0 }
+  .metric svg { display: block }
+  .overview { grid-template-columns: minmax(0,1fr) }
+  .map-panel { height: clamp(365px,53dvh,520px) }
+  .driver-map { height: max(400px,60dvh) }
+  .fleet { grid-row: auto }
+  .fleet-body { padding-inline: 15px; flex: auto }
+  .search { margin-inline: 15px }
+  .vehicle > button { min-height: 74px }
+  .legend { gap: 14px; font-size: 11px; padding-inline: 13px }
+  .legend span { gap: 6px }
+  .route, .blind { width: 16px }
+  .expand, .map-zoom { right: 10px }
+  .layers { left: 10px }
+  .layers, .expand { top: 10px }
+  .map-zoom { bottom: 10px }
+  .leaflet-container .leaflet-tooltip.site-name { display: none }
+  .leaflet-container .leaflet-tooltip { font-size: 10px }
 }
-.panel-scrollable-body {
-  padding: 12px 14px;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+@media (max-width: 505px) {
+  .metric svg { display: none }
+  .reading { font-size: 11px }
+  .reading strong { font-size: 22px }
+  .metric { padding: 0 12px }
+  .state { padding-inline: 6px; font-size: 10px }
 }
-
-/* Small muted metadata label */
-.meta-label {
-  font-size: 11px;
-  color: rgba(62, 44, 35, 0.5);
+@media (max-width: 380px) {
+  nav button svg, .vehicle button > svg:last-child { display: none }
+  .vehicle > button { grid-template-columns: 15% 1fr 40px 26% }
+  .legend { gap: 8px; font-size: 10px }
+  .reading { flex-wrap: wrap }
+  .title { flex-wrap: wrap }
+  .title h1 { font-size: 21px }
 }
-
-/* Compact status dot with label */
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--color-brown);
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important }
 }
-.status .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: 0 0 auto;
-}
-.status .dot--healthy { background: var(--color-healthy); }
-.status .dot--degraded { background: var(--color-orange); }
-.status .dot--critical { background: var(--color-critical); }
-.status .dot--offline { background: #9CA3AF; }
-.status .dot--live { background: var(--color-healthy); }
-.status .dot--stale { background: #CA8A04; }
-
-/* Scrollbar consistent with industrial style */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-cream-dark) transparent;
-}
-*::-webkit-scrollbar { width: 8px; height: 8px; }
-*::-webkit-scrollbar-thumb { background: var(--color-cream-dark); border-radius: 4px; }
-*::-webkit-scrollbar-track { background: transparent; }
-
-/* ---- Leaflet base overrides ---- */
-.leaflet-container {
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
-  background: #efe6d6;
-  font-family: 'Inter', sans-serif;
-}
-.leaflet-control-zoom a {
-  border-radius: 4px !important;
-}
-
-@keyframes pulse-critical {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
-.animate-pulse-critical {
-  animation: pulse-critical 1.1s ease-in-out infinite;
-}
-
-/* Radar beacon online pulse ring */
-.radar-pulse {
-  transform-origin: center;
-  animation: radar-pulse 2.4s ease-out infinite;
-}
-@keyframes radar-pulse {
-  0% { opacity: 0.6; }
-  70% { opacity: 0; }
-  100% { opacity: 0; }
-}
-
-/* Vehicle marker base */
-.vehicle-marker-cicle {
-  transition: all 0.35s ease;
-}
-
-/* Critical-risk vehicle halo — subtle expanding/pulsing ring */
-.vehicle-critical-ring {
-  transform-origin: center;
-  animation: vehicle-critical-ring 1.5s ease-in-out infinite;
-}
-@keyframes vehicle-critical-ring {
-  0%, 100% { opacity: 0.85; stroke-width: 3px; }
-  50% { opacity: 0.35; stroke-width: 7px; }
+#alerts { scroll-margin-top: 14px }
+.reading a { text-decoration: underline; text-underline-offset: 3px }
+@media (min-width: 761px) and (max-width: 1040px) {
+  .leaflet-container .leaflet-tooltip.site-name { display: none }
 }

@@ -11,6 +11,10 @@ export const useSystemStore = create((set) => ({
     uptime_seconds: 0,
   },
   radarBeacons: [],
+  roadGraph: { nodes: [], segments: [] },
+  warning: null,
+  setWarning: (warning) => set({ warning }),
+  setRoadGraph: (roadGraph) => set({ roadGraph }),
   scenario: null,
 
   setWsConnected: (connected) => set({ wsConnected: connected }),

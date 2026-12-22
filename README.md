@@ -63,12 +63,12 @@ In open-cast iron ore mines, dense fog severely limits visibility on haul roads.
 | **Live Mine Map**             | Interactive Leaflet map displaying haul roads, blind corners, and real-time vehicle positions.                                        |
 | **Vehicle Tracking**          | Real-time tracking of vehicle position, speed, heading, and operational status.                                                       |
 | Driver Safety Dashboard       | Driver-focused live view showing nearby vehicle distance, relative direction, and distance-based SAFE, WARNING, and CRITICAL alerts.  |
-| **Collision Risk Engine**     | Deterministic pairwise risk evaluation using Time-to-Conflict (TTC) and closing-distance metrics.                                     |
+| **Collision Risk Engine**     | Pairwise risk evaluation using closing speed and effective distance.                                     |
 | **Targeted Alerts**           | Identifies the specific vehicle pair involved and explains the reason behind each generated risk alert.                               |
 | **Radar Fallback**            | Independent radar beacons at blind corners detect nearby non-equipped vehicles.                                                       |
 | **State Machine**             | Manages vehicle connectivity through `LIVE → STALE → OFFLINE` states using configurable thresholds.                                   |
 | **Anti-Oscillation**          | Hysteresis and debouncing prevent rapid `SAFE ↔ WARNING` state transitions.                                                           |
-| **Demo Scenarios**            | Three scripted scenarios demonstrate normal operation, collision-risk detection, and radar-based fallback detection.                  |
+| **Demo Scenarios**            | Scripted scenarios cover collision risk, radar detection, network loss, fog and sensor faults.                  |
 | **Configurable**              | YAML-based configuration allows detection thresholds, timing parameters, and system settings to be adjusted easily.                   |
 
 ---
@@ -105,15 +105,15 @@ The Driver View is designed to provide the driver with a concise answer to three
 ### Prerequisites
 
 - Python 3.11+
-- Node.js 18+
+- Node.js 20.19+ or 22.12+
 - pip
 - npm
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-team/haulshight.git
-cd haulshight
+git clone https://github.com/Priyansha29/KshetraX-Haulsight.git
+cd KshetraX-Haulsight
 ```
 
 ### 2. Start the Backend
@@ -132,33 +132,45 @@ Backend runs at **http://localhost:8000**
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
 Dashboard runs at **http://localhost:5173**
 
-> The frontend proxies API and WebSocket requests to the backend automatically.
+Vite proxies `/api` and `/ws` to the local backend during development. Production builds default to `https://kshetrax.onrender.com`. To use another server, set `VITE_API_BASE_URL` to its HTTP(S) origin in `frontend/.env.local` before starting Vite or building. An empty value uses the same origin. The WebSocket URL follows the same setting.
 
----
+## Using HaulSight
 
-## 🎮 Demo Scenarios
+- **Control room** shows the vehicle feed, radar coverage, visibility and alerts. Search by vehicle ID or type. Select a row to highlight the vehicle and inspect its GPS quality, road segment and risk. Use **View history** for the last 50 recorded alerts.
+- **Mine map** uses a generated terrain illustration as a backdrop. It is not georeferenced. The road network and markers use simulator coordinates. Choose **OpenStreetMap** in the map menu for geographic context. The map supports dragging, pinch zoom, zoom buttons and recentering.
+- **Driver view** follows the selected vehicle. A disconnected feed or unavailable vehicle position changes the driver status to **UNAVAILABLE**.
+- **Diagnostics** shows connectivity, sensor readings, radar classifications, visibility confidence and estimated production impact.
+- GSAP animates view changes and map focus. Lenis smooths wheel scrolling. Both respect the system reduced-motion preference. Incoming telemetry and alerts update immediately.
 
-Once both servers are running, open the dashboard and use the scenario buttons in the header:
+## Demo scenarios
 
-| Button         | Scenario             | What Happens                                                                             |
-|----------------|----------------------|------------------------------------------------------------------------------------------|
-| **Scenario 1** | Normal Operation     | Two vehicles approach a blind corner, risk escalates SAFE → CAUTION → WARNING → CRITICAL |
-| **Scenario 2** | Network Failure      | Gateway connectivity drops, dashboard shows degraded state, radar continues working      |
-| **Scenario 3** | Non-Equipped Vehicle | Radar detects an unknown vehicle at a blind corner, generates local warning              |
-| **Reset**      | Restore Normal       | All systems return to normal operation                                                   |
+In **Control room**, select **Run scenario** to start a simulation on the connected backend. All viewers of that backend see the same scenario. Use **Reset** between demonstrations.
+
+| Scenario | What to check |
+|---|---|
+| Blind corner | Watch VH1027 and VH1052 approach each other. Acknowledge the alert and inspect its history. |
+| Network loss | The gateway degrades. VH1027 and VH1045 stop transmitting while radar stays online. |
+| Unlisted vehicle | Radar detects a vehicle without an onboard unit. |
+| Dense fog or clear conditions | Check the visibility estimate and fog severity. |
+| Radar classification | Compare a stationary rock and a moving vehicle in Diagnostics. |
+| Risk hotspots | Inspect the highlighted segments on the map. |
+| Production forecast | Compare normal and predicted cycle times in Diagnostics. |
+| Sensor fault | Watch the temperature and status at Blind Corner Alpha. |
+
+Run `npm test`, `npm run lint` and `npm run build` in `frontend` to check the client.
 
 ---
 
 ## 📁 Project Structure
 
 ```
-haulshight/
+KshetraX-Haulsight/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py              # FastAPI app entry point
@@ -197,11 +209,11 @@ haulshight/
 │   │   │   └── websocket.js     # WebSocket manager
 │   │   ├── stores/              # Zustand state stores
 │   │   ├── components/
-│   │   │   ├── layout/          # Header, MainLayout
-│   │   │   ├── map/             # MineMap, VehicleMarker, RadarBeaconMarker
+│   │   │   ├── layout/          # Header, MainLayout, Scenarios, Diagnostics
+│   │   │   ├── map/             # MineMap, VehicleMarker, HotspotLayer
 │   │   │   ├── driver/          # DriverSafetyDashboard
 │   │   │   ├── panels/          # VehicleList, AlertPanel, SystemHealth
-│   │   │   └── ui/              # StatusBadge, RiskBadge
+│   │   │   └── ui/              # Vehicle illustrations
 │   ├── vite.config.js
 │   └── package.json
 └── README.md
@@ -219,12 +231,10 @@ stale_threshold_seconds: 10      # No telemetry for this → STALE
 offline_threshold_seconds: 30    # No telemetry for this → OFFLINE
 
 # Risk engine thresholds
-ttc_critical_seconds: 5.0        # Time-to-conflict for CRITICAL
-ttc_warning_seconds: 10.0        # Time-to-conflict for WARNING
-ttc_caution_seconds: 15.0        # Time-to-conflict for CAUTION
-dist_critical_meters: 20.0       # Distance for CRITICAL
-dist_warning_meters: 50.0        # Distance for WARNING
-dist_caution_meters: 100.0       # Distance for CAUTION
+dist_critical_meters: 3.0
+dist_high_meters: 5.0
+dist_warning_meters: 10.0
+approach_min_closing_speed_mps: 1.0
 
 # Alert debouncing
 risk_debounce_ticks: 3           # Ticks before alert fires
@@ -236,20 +246,18 @@ blind_corner_threshold_multiplier: 0.7  # Tighter thresholds at blind corners
 
 ## 🧠 Risk Engine Logic
 
-HaulSight does **not** use ML for collision detection. It uses deterministic, explainable rule-based logic:
+The backend estimates closing speed from headings and vehicle speeds. It multiplies physical distance by a factor that can decrease on a shared blind corner or in low visibility. The smaller factor applies if both conditions are present.
 
-```
-For each vehicle pair (A, B):
-  1. Are they on the same or connected road segments?
-  2. Are they heading toward each other? (closing speed > 0)
-  3. Calculate time-to-conflict (TTC) = distance / closing_speed
-  4. Compare TTC against thresholds:
-       TTC < 5s  → CRITICAL
-       TTC < 10s → WARNING
-       TTC < 15s → CAUTION
-  5. Apply blind-corner multiplier (30% tighter)
-  6. Apply hysteresis (immediate upgrade, gradual downgrade)
-```
+For pairs that pass the approach checks, the default effective distance bands are:
+
+| Effective distance | Control room |
+|---|---|
+| Below 3 m | Critical |
+| 3 m to less than 5 m | High risk, shown as critical |
+| 5 m to less than 10 m | Warning |
+| 10 m or more | Safe |
+
+Driver view uses physical distance and the separate 10 m and 20 m thresholds described above. The two views can show different levels for the same pair.
 
 Every alert includes a human-readable reason explaining the risk.
 
@@ -290,7 +298,7 @@ Risk badges maintain semantic meaning regardless of theme.
 
 | Layer              | Technology                                      |
 |--------------------|-------------------------------------------------|
-| Frontend           | React 19, Vite 8, Tailwind CSS 4, Zustand       |
+| Frontend           | React 19, Vite 8, Tailwind CSS 4, Zustand, GSAP, Lenis|
 | Map                | React-Leaflet + OpenStreetMap                   |
 | Backend            | Python 3.11+, FastAPI, aiosqlite                |
 | Database           | SQLite                                          |

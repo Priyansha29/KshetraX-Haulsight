@@ -6,46 +6,44 @@ import { useSystemStore } from './stores/systemStore';
 import { useAIStore } from './stores/aiStore';
 import { useNodeStore } from './stores/nodeStore';
 import { fetchRoadGraph, fetchVehicles, fetchActiveAlerts, fetchHealth, fetchBeacons, fetchVisibility, fetchAIHotspots, fetchProduction, fetchRadarAI, fetchScenarioStatus, fetchNodeHealth } from './api/client';
+import { useMotion } from './useMotion';
+import Diagnostics from './components/layout/Diagnostics';
 import Header from './components/layout/Header';
 import MainLayout from './components/layout/MainLayout';
 import DriverSafetyDashboard from './components/driver/DriverSafetyDashboard';
 
 export default function App() {
   const [view, setView] = useState('control-room');
-  const setVehicles = useVehicleStore((s) => s.setVehicles);
-  const setActiveAlerts = useAlertStore((s) => s.setActiveAlerts);
-  const addAlert = useAlertStore((s) => s.addAlert);
-  const updateAlert = useAlertStore((s) => s.updateAlert);
-  const removeAlert = useAlertStore((s) => s.removeAlert);
-  const setWsConnected = useSystemStore((s) => s.setWsConnected);
-  const setHealth = useSystemStore((s) => s.setHealth);
-  const setRadarBeacons = useSystemStore((s) => s.setRadarBeacons);
-  const setScenario = useSystemStore((s) => s.setScenario);
-  const setVisibility = useAIStore((s) => s.setVisibility);
-  const setHotspots = useAIStore((s) => s.setHotspots);
-  const setProduction = useAIStore((s) => s.setProduction);
-  const addRadarClassification = useAIStore((s) => s.addRadarClassification);
-  const setRadarClassifications = useAIStore((s) => s.setRadarClassifications);
-  const setNodeHealth = useNodeStore((s) => s.setHealth);
-  const setNodeAnomaly = useNodeStore((s) => s.setAnomaly);
-
+  useMotion(view);
   useEffect(() => {
-    connectWebSocket();
+    const { setVehicles } = useVehicleStore.getState();
+    const { setActiveAlerts, addAlert, updateAlert, removeAlert } = useAlertStore.getState();
+    const { setWsConnected, setHealth, setRadarBeacons, setScenario } = useSystemStore.getState();
+    const { setVisibility, setHotspots, setProduction, addRadarClassification, setRadarClassifications } = useAIStore.getState();
+    const { setHealth: setNodeHealth, setAnomaly: setNodeAnomaly } = useNodeStore.getState();
+    let syncId = 0;
 
     // Resync all state from REST on (re)connect. One-shot WS events such as
     // `scenario` can be missed if the socket drops/reconnects at that moment,
     // so every connect we re-pull current state to keep the UI in sync.
     const resync = () => {
-      fetchVehicles().then(setVehicles).catch(console.error);
-      fetchActiveAlerts().then(setActiveAlerts).catch(console.error);
-      fetchHealth().then(setHealth).catch(console.error);
-      fetchBeacons().then(setRadarBeacons).catch(console.error);
-      fetchVisibility().then(setVisibility).catch(console.error);
-      fetchAIHotspots().then(setHotspots).catch(console.error);
-      fetchProduction().then(setProduction).catch(console.error);
-      fetchRadarAI().then(setRadarClassifications).catch(console.error);
-      fetchScenarioStatus().then((s) => setScenario({ name: s.name })).catch(console.error);
-      fetchNodeHealth().then(setNodeHealth).catch(console.error);
+      const id = ++syncId;
+      function sync(load, apply) {
+        load().then(data => {
+          if (id === syncId) apply(data);
+        }).catch(console.warn);
+      }
+      sync(fetchVehicles, setVehicles);
+      sync(fetchActiveAlerts, setActiveAlerts);
+      sync(fetchHealth, setHealth);
+      sync(fetchRoadGraph, useSystemStore.getState().setRoadGraph);
+      sync(fetchBeacons, setRadarBeacons);
+      sync(fetchVisibility, setVisibility);
+      sync(fetchAIHotspots, setHotspots);
+      sync(fetchProduction, setProduction);
+      sync(fetchRadarAI, setRadarClassifications);
+      sync(fetchScenarioStatus, setScenario);
+      sync(fetchNodeHealth, setNodeHealth);
     };
 
     const unsub = onMessage((msg) => {
@@ -56,6 +54,7 @@ export default function App() {
         case 'alert_new':
           addAlert(msg.data);
           break;
+        case 'alert_updated':
         case 'alert_update':
           if (Array.isArray(msg.data)) {
             setActiveAlerts(msg.data);
@@ -73,9 +72,10 @@ export default function App() {
           setHealth({ ...useSystemStore.getState().health, gateway_status: msg.data.gateway_status });
           break;
         case 'radar_warning':
-          console.log('[Radar Warning]', msg.data);
+          useSystemStore.getState().setWarning(msg.data);
           break;
         case 'scenario':
+          useSystemStore.getState().setWarning(null);
           setScenario(msg.data);
           break;
         case 'visibility':
@@ -106,43 +106,28 @@ export default function App() {
       }
     });
 
-    // Initial sync on load
-    resync();
+    // Keep REST available if the socket cannot open.
+    const fallback = setTimeout(() => {
+      if (!syncId) resync();
+    }, 2000);
+    const start = setTimeout(connectWebSocket, 0);
 
     return () => {
+      syncId++;
+      clearTimeout(fallback);
+      clearTimeout(start);
       unsub();
       disconnectWebSocket();
     };
   }, []);
 
   return (
-    <div className="h-screen flex flex-col bg-cream overflow-hidden">
-      <nav className="shrink-0 flex justify-end gap-1 bg-brown px-4 py-2" aria-label="Dashboard view">
-        <button
-          type="button"
-          aria-pressed={view === 'control-room'}
-          onClick={() => setView('control-room')}
-          className={`px-3 py-1.5 text-xs font-semibold transition-colors ${view === 'control-room' ? 'bg-primary text-white' : 'text-cream/75 hover:bg-white/10 hover:text-cream'}`}
-        >
-          Control Room
-        </button>
-        <button
-          type="button"
-          aria-pressed={view === 'driver'}
-          onClick={() => setView('driver')}
-          className={`px-3 py-1.5 text-xs font-semibold transition-colors ${view === 'driver' ? 'bg-primary text-white' : 'text-cream/75 hover:bg-white/10 hover:text-cream'}`}
-        >
-          Driver View
-        </button>
-      </nav>
-      {view === 'driver' ? (
-        <DriverSafetyDashboard />
-      ) : (
-        <>
-          <Header />
-          <MainLayout />
-        </>
-      )}
-    </div>
+    <>
+      <Header view={view} setView={setView} />
+      <main className="shell" key={view}>
+        {view === 'driver' ? <DriverSafetyDashboard /> :
+          view === 'diagnostics' ? <Diagnostics /> : <MainLayout setView={setView} />}
+      </main>
+    </>
   );
 }
